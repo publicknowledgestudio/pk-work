@@ -73,6 +73,13 @@ describe('buildDigest', () => {
     expect(messages[0].channelId).toBe('CALPHA')
   })
 
+  it('routes to the project slackChannelId when the project has one', () => {
+    const projs = projects.map((p) => (p.id === 'p3' ? { ...p, slackChannelId: 'CPROJ' } : p))
+    const tasks = [task({ id: 'a', clientId: 'c2', projectId: 'p3' })]
+    const { messages } = buildDigest({ clients, projects: projs, tasks, now: NOW, tz: TZ })
+    expect(messages[0].channelId).toBe('CPROJ')
+  })
+
   it('falls back to the project’s client when the task has no clientId', () => {
     const tasks = [task({ id: 'a', clientId: null, projectId: 'p3' })]
     const { messages } = buildDigest({ clients, projects, tasks, now: NOW, tz: TZ })

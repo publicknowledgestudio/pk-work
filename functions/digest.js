@@ -96,8 +96,8 @@ function chunk(items, size) {
 // ── The transform ─────────────────────────────────────────────
 
 /**
- * Group open tasks into one message per project, routed by the client's
- * `slackChannelId`.
+ * Group open tasks into one message per project, routed by the project's
+ * `slackChannelId`, else the client's.
  *
  * Pure: no Firestore, no Slack, no `Date.now()`. `now` and `tz` are arguments
  * precisely so "is this overdue" is testable and does not drift with the
@@ -129,7 +129,11 @@ function buildDigest({ clients, projects, tasks, peopleByEmail = {}, now, tz = '
 
     const key = project ? project.id : NO_PROJECT
     if (!byProject.has(key)) {
-      byProject.set(key, { name: project ? project.name : NO_PROJECT, tasks: [] })
+      byProject.set(key, {
+        name: project ? project.name : NO_PROJECT,
+        channelId: (project && project.slackChannelId) || null,
+        tasks: [],
+      })
     }
     byProject.get(key).tasks.push(task)
   }
@@ -158,6 +162,7 @@ function buildDigest({ clients, projects, tasks, peopleByEmail = {}, now, tz = '
 
     const decorated = groups.map((g) => ({
       projectName: g.name,
+      channelId: g.channelId,
       tasks: g.tasks
         .map((t) => ({
           id: t.id,
@@ -176,19 +181,22 @@ function buildDigest({ clients, projects, tasks, peopleByEmail = {}, now, tz = '
 
     // Step 6 of the old prompt: open tasks but nowhere to send them. Never
     // guess a channel.
-    if (!client.slackChannelId) {
+    // a project with its own channel posts there; the rest fall back to the client's.
+    const unrouted = decorated.filter((g) => !g.channelId && !client.slackChannelId)
+    if (unrouted.length) {
       orphans.push({
         clientName: client.name,
-        tasks: decorated.flatMap((g) => g.tasks),
+        tasks: unrouted.flatMap((g) => g.tasks),
       })
-      continue
     }
 
     for (const group of decorated) {
+      const channelId = group.channelId || client.slackChannelId
+      if (!channelId) continue
       const parts = chunk(group.tasks, MAX_TASKS_PER_MESSAGE)
       parts.forEach((part, i) => {
         messages.push({
-          channelId: client.slackChannelId,
+          channelId,
           clientName: client.name,
           projectName: group.projectName,
           // The header count is the project total, not the chunk's, so a split
