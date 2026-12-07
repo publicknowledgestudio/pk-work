@@ -37,6 +37,8 @@ export const TEAM = [
   { email: 'mohit@publicknowledge.co', name: 'Mohit', color: '#059669', role: 'member', engagementRole: 'full_time' },
   { email: 'rakesh@publicknowledge.co', name: 'Rakesh', color: '#d97706', role: 'member', engagementRole: 'full_time' },
   { email: 'devika@publicknowledge.co', name: 'Devika', color: '#e11d48', role: 'member', engagementRole: 'not_full_time' },
+  // on a one-month trial from December 2026, so not in the leave-eligible list
+  { email: 'rishabh@publicknowledge.co', name: 'Rishabh', color: '#7c3aed', role: 'member', engagementRole: 'full_time' },
   // Only on one project and doesn't use this tool — restore if that changes
   // { email: 'saurabh@publicknowledge.co', name: 'Saurabh', color: '#db2777', role: 'member' },
   // Removed from the tool — restore if she rejoins
