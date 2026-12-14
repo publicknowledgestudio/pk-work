@@ -32,6 +32,7 @@ const TEAM_MEMBERS = [
   { email: 'rakesh@publicknowledge.co', name: 'Rakesh', role: 'member' },
   { email: 'saurabh@publicknowledge.co', name: 'Saurabh', role: 'member' },
   { email: 'rishabh@publicknowledge.co', name: 'Rishabh', role: 'member' },
+  { email: 'guru@publicknowledge.co', name: 'Guru', role: 'member' },
 ]
 
 const CLAUDE_API_KEY = defineSecret('CLAUDE_API_KEY')
